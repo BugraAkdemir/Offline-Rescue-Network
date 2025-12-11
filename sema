@@ -1,0 +1,95 @@
+📱 Telefon
+┌───────────────────────┐
+│  Telefon Kılıfı        │
+│  ┌──────────────────┐  │
+│  │  Mini Cihaz PCB  │  │
+│  │  LoRa Modülü     │  │
+│  │  ESP32           │  │
+│  └──────────────────┘  │
+│  ┌──────────────────┐  │
+│  │  PCB Anten       │  │  ← bu çok ince, kılıfa yapışıyor
+│  └──────────────────┘  │
+└────────────────────────┘
+
+
+## 🏗️ Sistem Mimarisi
+
+                         ┌──────────────────────────────┐
+                         │      Sivil Mobil Uygulaması  │
+                         │  (Android / Bluetooth / UI)  │
+                         └───────────────┬──────────────┘
+                                         │ BLE
+                                         ▼
+                         ┌──────────────────────────────┐
+                         │     Mini LoRa Cihazı         │
+                         │  ESP32 + SX1262 + Li-Po Pil  │
+                         │                              │
+                         │  • Bluetooth Alıcı           │
+                         │  • LoRa Verici               │
+                         │  • Kısa Mesaj + Konum Paket  │
+                         └───────────────┬──────────────┘
+                                         │ LoRa RF Signal
+                                         ▼
+                  ┌──────────────────────────────────────────────────┐
+                  │        AFAD / Rescue Mobil Uygulaması            │
+                  │  (LoRa USB Dongle veya LoRa Modül + Bluetooth)   │
+                  │                                                  │
+                  │ • LoRa ile paket alır                             │
+                  │ • Harita üzerinde konum gösterir                  │
+                  │ • Mesajları işler                                 │
+                  │ • Ekip yönlendirme yapar                          │
+                  └──────────────────────────────────────────────────┘
+
+
+## 🔌 Mini Cihaz (ESP32 + LoRa) Donanım Şeması
+
+┌───────────────────────────────────────────────┐
+│                ESP32 WROOM                     │
+│  ┌───────────────────────────────────────────┐ │
+│  │  • Bluetooth Low Energy (BLE)             │ │
+│  │  • CPU / MCU                               │ │
+│  │  • WiFi (kullanılmayabilir)                │ │
+│  └───────────────────────────────────────────┘ │
+└───────────────┬───────────────────────────────┘
+                │ UART/SPI
+                ▼
+      ┌────────────────────────┐
+      │     LoRa SX1262        │
+      │ • 868 MHz RF           │
+      │ • 5–15 km menzil       │
+      └──────────┬─────────────┘
+                 │ RF
+                 ▼
+      ┌────────────────────────┐
+      │  PCB Anten / Harici    │
+      │  SMA 5dBi Anten (Ops.) │
+      └────────────────────────┘
+
+      ┌────────────────────────┐
+      │   Li-Po Pil (3.7V)     │
+      │   + Şarj Devresi       │
+      └────────────────────────┘
+
+## 💬 Çift Yönlü LoRa Mesajlaşma
+
+       (Sivil Kullanıcı)                     (AFAD / Kurtarma)
+┌──────────────────────┐                 ┌────────────────────────┐
+│  Telefon Uygulaması  │                 │    Rescue Uygulaması   │
+└───────────┬──────────┘                 └──────────────┬──────────┘
+            │ BLE                                      │ LoRa Dongle
+            ▼                                          ▼
+      ┌────────────┐                           ┌────────────────┐
+      │  ESP32     │  ⇄⇄⇄ LoRa (Bidirectional) │    LoRa RX/TX  │
+      │  (Mini)    │-------------------------->│ (AFAD Cihazı) │
+      └────────────┘                           └────────────────┘
+
+## 🕸️ LoRa Mesh Ağı (Opsiyonel)
+
+ ┌────────────┐      ┌────────────┐      ┌────────────┐
+ │ Mini Cihaz │◀───▶│ Mini Cihaz │◀───▶│ Mini Cihaz │
+ └──────┬─────┘      └──────┬─────┘      └──────┬─────┘
+        │ LoRa RF           │ LoRa RF           │ LoRa RF
+        ▼                   ▼                   ▼
+                 ┌────────────────────────┐
+                 │   AFAD Rescue Device   │
+                 └────────────────────────┘
